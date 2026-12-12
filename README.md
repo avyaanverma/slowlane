@@ -2,6 +2,8 @@
 
 > **Slow down and take the scenic route.**  
 > A chill, dependency-free **WebGL 2** driving game across three endless procedural landscapes — Mediterranean cliffs at golden hour, misty Pacific Northwest pines, and Arizona desert mesas at blue hour — paired with synthesized nature soundscapes.
+>
+> **Play Live:** [slowlane-omega.vercel.app](https://slowlane-omega.vercel.app)
 
 ![Slowlane Title Screen](assets/screenshots/title-menu.png)
 
