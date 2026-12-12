@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#112631">
+<title>Slowlane · Scenic drives</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="covers" aria-hidden="true"><img class="active" src="coast.png" alt=""><img src="pines.png" alt=""><img src="mesa.png" alt=""></div>
+<canvas id="game" hidden aria-label="3D landscape and vehicle"></canvas>
+<canvas id="cockpit" hidden aria-hidden="true"></canvas>
+<div id="shade"></div>
+<main id="home">
+  <div id="primary">
+    <h1 aria-label="Slowlane">
+      <svg viewBox="0 0 518 122" role="img" aria-label="Slowlane">
+        <defs><linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#ffda77"/><stop offset="1" stop-color="#ff763d"/></linearGradient><clipPath id="disc"><circle cx="85" cy="53" r="51"/></clipPath></defs>
+        <g fill="url(#dawn)">
+          <g clip-path="url(#disc)"><path d="M22 0H150V24H22ZM22 27H150V34H22ZM22 37H150V43H22ZM22 47H150V52H22Z"/></g>
+          <path d="M114 52l33-29 14 11 18-17 39 35H205l-26-29-10 16 9 7-30-15-9 13 10 8ZM3 52l29-15 14 5 16-9 31 19H77L62 38l-9 9 4 5Zm204 0 20-13 25 13z"/>
+        </g>
+        <g transform="translate(17 60) skewX(-13)" fill="#fff5d9" fill-rule="evenodd">
+          <path d="M55 0H13Q2 0 2 12V23Q2 34 14 34H37V44H1V58H43Q55 58 55 46V33Q55 22 43 22H20V14H55Z"/>
+          <path d="M62 0H80V43H109V58H62Z"/>
+          <path d="M128 0H158Q171 0 171 13V45Q171 58 158 58H128Q115 58 115 45V13Q115 0 128 0ZM137 15H149Q153 15 153 19V39Q153 43 149 43H137Q133 43 133 39V19Q133 15 137 15Z"/>
+          <path d="M177 0H195L203 34L210 10H224L231 34L239 0H257L242 58H224L217 33L210 58H192Z"/>
+          <path d="M263 0H281V43H310V58H263Z"/>
+          <path d="M336 0H354L376 58H357L353 46H337L333 58H314ZM345 16L340 32H350Z"/>
+          <path d="M382 58V0H401L422 30V0H439V58H421L399 27V58Z"/>
+          <path d="M446 0H496V15H464V22H491V36H464V43H496V58H446Z"/>
+        </g>
+      </svg>
+    </h1>
+    <div id="modes" role="group" aria-label="Ride mode"><button id="run">Coin Run</button><button id="free">Free Drive</button></div>
+    <div id="homeBest" aria-live="polite"><small>Best score</small><strong id="homeBestScore">0</strong><span id="homeRouteBest"></span></div>
+    <nav aria-label="Main menu">
+      <button id="new" class="mainBtn"><i data-icon="play"></i>New Ride<i data-icon="right"></i></button>
+      <button id="vehicles"><i data-icon="car"></i>Change Vehicle</button>
+      <button id="scenery"><i data-icon="land"></i>Scenery</button>
+      <button id="music"><i data-icon="note"></i>Music</button>
+      <button id="exit"><i data-icon="exit"></i>Exit</button>
+    </nav>
+  </div>
+  <footer>
+    <div id="listen">
+      <button id="playTrack" class="circle" aria-label="Play music"><i data-icon="play"></i></button>
+      <button id="song"><small>Soundtrack</small><strong id="songTitle"></strong></button>
+      <div id="wave" aria-hidden="true"></div>
+    </div>
+    <div id="places">
+      <button id="location"><small><i data-icon="pin"></i><span id="country"></span></small><strong id="place"></strong></button>
+      <button class="circle" id="prevScene" aria-label="Previous scenery"><i data-icon="left"></i></button>
+      <button class="circle" id="nextScene" aria-label="Next scenery"><i data-icon="right"></i></button>
+    </div>
+  </footer>
+</main>
+<div id="hud" hidden>
+  <div id="route"><small id="rideCountry"></small><strong id="rideScene"></strong><canvas id="gps" aria-label="Live map of the road, coin trail and obstacles"></canvas><span id="section"></span></div>
+  <div id="scoreboard"><b id="medal">★</b><strong id="coins">0</strong><div><small>Score</small><b id="points">0</b></div><div><small>Best</small><b id="bestPoints">0</b></div><b id="mult">×1</b></div>
+  <div id="feedback"></div>
+  <div id="traveler"><small>Today's driver</small><strong id="driver"></strong><span id="carName"></span></div>
+  <div id="meters"><div><strong id="velocity">0</strong> KM/H</div><div id="tach"><b id="gear">1</b><span id="revs"></span></div><div id="bar"><div></div></div><span id="distance"></span></div>
+  <div id="driveButtons">
+    <button id="assist" title="Toggle auto-steering (H)"><i data-icon="wheel"></i><span>Manual</span></button>
+    <button id="cruise" title="Toggle cruise control (C)"><i data-icon="speed"></i><span></span></button>
+    <button id="soundRide" aria-label="Change music"><i data-icon="note"></i></button>
+    <button id="view" aria-label="Switch view (V)"><i data-icon="view"></i><span id="viewLabel">Chase · V</span></button>
+  </div>
+  <button id="reset" hidden>Return to road &nbsp; · &nbsp; R</button>
+  <div id="tips">W / S &nbsp; Speed &nbsp; · &nbsp; A / D &nbsp; Steer &nbsp; · &nbsp; V &nbsp; View &nbsp; · &nbsp; Esc &nbsp; Pause</div>
+  <div id="pad">
+    <button data-key="ArrowLeft" aria-label="Steer left"><i data-icon="left"></i></button>
+    <button data-key="ArrowRight" aria-label="Steer right"><i data-icon="right"></i></button>
+    <button data-key="ArrowDown" aria-label="Brake"><i data-icon="down"></i></button>
+    <button data-key="ArrowUp" aria-label="Accelerate"><i data-icon="up"></i></button>
+  </div>
+</div>
+<div id="tools">
+  <button class="circle" id="help" aria-label="Controls" title="Controls"><i data-icon="help"></i></button>
+  <button class="circle" id="mute" aria-label="Mute sound" title="Mute sound"><i data-icon="sound"></i></button>
+  <button class="circle" id="full" aria-label="Full screen" title="Full screen"><i data-icon="full"></i></button>
+  <button class="circle" id="pause" aria-label="Pause" hidden><i data-icon="pause"></i></button>
+</div>
+<dialog id="panel" aria-labelledby="heading">
+  <div class="panelHead"><small id="kicker">Slowlane</small><button class="circle" id="close" aria-label="Back"><i data-icon="close"></i></button></div>
+  <h2 id="heading"></h2>
+  <div id="options"></div>
+</dialog>
+<div id="end" hidden><h2>Until next time.</h2><button class="mainBtn" id="return">Return to Slowlane</button></div>
+<output id="error" hidden></output>
+<script src="audio.js"></script><script src="renderer.js"></script><script src="world.js"></script><script src="vehicles.js"></script><script src="bikes.js"></script><script src="cockpit.js"></script><script src="motion.js"></script><script src="navigation.js"></script><script src="props.js"></script><script src="challenge.js"></script><script src="game.js"></script>
+</body>
+</html>
