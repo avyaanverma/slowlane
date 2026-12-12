@@ -5,7 +5,7 @@
 >
 > **Play Live:** [slowlane-omega.vercel.app](https://slowlane-omega.vercel.app)
 
-[**v0.2.0**](CHANGELOG.md) · The title menu now follows your selected vehicle through a 42-second loop across all three landscapes. Your chosen starting route stays the same.
+[**v0.2.1**](CHANGELOG.md) · The title menu targets 60 FPS as it follows your selected vehicle through a 42-second loop across all three landscapes. Your chosen starting route stays the same.
 
 ---
 

@@ -1,5 +1,9 @@
 # Slowlane
 
+## v0.2.1
+
+The main menu now targets 60 FPS while keeping the same camera speed and 42-second loop.
+
 ## v0.2.0
 
 The main menu follows the selected vehicle through a 42-second loop across all three landscapes. The preview leaves the selected route and scores unchanged.

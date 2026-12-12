@@ -399,6 +399,7 @@
     canvas.style.opacity='';canvas.hidden=true;
     document.body.classList.remove('preview');
   }
+  const previewFrameMs=1000/60;
   function preview(now){
     if(document.hidden||demoFailed||$('home').hidden)return;
     if(!demo){
@@ -406,12 +407,15 @@
       World.setSeed(421);
       demo={scene:new World.Landscape(renderer,theme),car:model(vehicle,false,0,{
         shirt:'#e7a041',skin:'#bc7855',hair:'#291c27',pants:'#283542'
-      }),last:now,time:0,theme};
+      }),last:now,nextFrame:now,time:0,theme};
       canvas.hidden=false;
       document.body.classList.add('preview');
     }
     const d=demo;
-    if(d.time&&now-d.last<32)return;
+    // Allow 1 ms of refresh jitter. Skip missed slots without shifting the cadence.
+    const lead=now+1-d.nextFrame;
+    if(lead<0)return;
+    d.nextFrame+=(1+Math.floor(lead/previewFrameMs))*previewFrameMs;
     const elapsed=Math.min(.09,(now-d.last)/1000);
     d.last=now;
     if(!screen)d.time+=elapsed;
