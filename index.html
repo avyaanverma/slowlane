@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#112631">
 <title>Slowlane · Scenic drives</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="styles/main.css">
 </head>
 <body>
-<div id="covers" aria-hidden="true"><img class="active" src="coast.png" alt=""><img src="pines.png" alt=""><img src="mesa.png" alt=""></div>
+<div id="covers" aria-hidden="true"><img class="active" src="assets/covers/coast.png" alt=""><img src="assets/covers/pines.png" alt=""><img src="assets/covers/mesa.png" alt=""></div>
 <canvas id="game" hidden aria-label="3D landscape and vehicle"></canvas>
 <canvas id="cockpit" hidden aria-hidden="true"></canvas>
 <div id="shade"></div>
@@ -90,6 +90,16 @@
 </dialog>
 <div id="end" hidden><h2>Until next time.</h2><button class="mainBtn" id="return">Return to Slowlane</button></div>
 <output id="error" hidden></output>
-<script src="audio.js"></script><script src="renderer.js"></script><script src="world.js"></script><script src="vehicles.js"></script><script src="bikes.js"></script><script src="cockpit.js"></script><script src="motion.js"></script><script src="navigation.js"></script><script src="props.js"></script><script src="challenge.js"></script><script src="game.js"></script>
+<script src="src/audio/soundscape.js"></script>
+<script src="src/engine/renderer.js"></script>
+<script src="src/engine/world.js"></script>
+<script src="src/vehicles/cars.js"></script>
+<script src="src/vehicles/bikes.js"></script>
+<script src="src/vehicles/cockpit.js"></script>
+<script src="src/vehicles/motion.js"></script>
+<script src="src/gameplay/navigation.js"></script>
+<script src="src/gameplay/props.js"></script>
+<script src="src/gameplay/challenge.js"></script>
+<script src="src/main.js"></script>
 </body>
 </html>
