@@ -183,6 +183,3 @@ h1{margin-bottom:3vh}
 .preview #shade{background:linear-gradient(90deg,#041422e8 0%,#041524ad 24%,#05152138 48%,transparent 70%),linear-gradient(0deg,#051423de,transparent 25%,transparent 84%,#05142342)}
 .preview #primary{filter:drop-shadow(0 2px 9px #04152445)}
 @media(orientation:portrait){.preview #shade{background:linear-gradient(90deg,#061625bc,transparent),linear-gradient(0deg,#081929ed,transparent 43%,#05162563)}}
-
-#version{position:absolute;left:var(--left);top:var(--edge);font-size:13px;font-weight:600;letter-spacing:.08em;color:#fff5dbcf;text-shadow:0 1px 6px #061523}
-@media(max-height:600px){#version{top:2vh;font-size:11px;left:2vw}}
