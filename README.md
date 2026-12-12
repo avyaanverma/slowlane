@@ -5,7 +5,7 @@
 >
 > **Play Live:** [slowlane-omega.vercel.app](https://slowlane-omega.vercel.app)
 
-![Slowlane Title Screen](assets/screenshots/title-menu.png)
+[**v0.2.0**](CHANGELOG.md) · The title menu now follows your selected vehicle through a 42-second loop across all three landscapes. Your chosen starting route stays the same.
 
 ---
 
@@ -108,7 +108,7 @@ slowlane/
 │       ├── props.js           # 3D meshes for coins, barriers, crates, rocks & timber
 │       └── navigation.js      # Live 2D GPS minimap & approaching hazard radar
 └── assets/
-    ├── covers/                # Title screen landscape illustrations (coast, pines, mesa)
+    ├── covers/                # Landscape thumbnails and fallback art (coast, pines, mesa)
     └── screenshots/           # In-game WebGL 2 gameplay captures
 ```
 

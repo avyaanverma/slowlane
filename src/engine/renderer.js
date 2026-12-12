@@ -29,7 +29,7 @@
     precision highp float;
     uniform vec3 center, origin;
     uniform vec2 turn, heading, pitch, sun, incline;
-    uniform float span, aspect, shadowSize, time, lens;
+    uniform float span, aspect, shadowSize, time, lens, framing;
     uniform bool sky;
     mat3 spin(vec2 t) {return mat3(t.x,0.,-t.y,0.,1.,0.,t.y,0.,t.x);}
     vec3 shadowPos(vec3 p) {return vec3((p.xz-p.y*sun)/shadowSize,-p.y/40.);}
@@ -47,7 +47,7 @@
       if(sky){
         vec2 plane=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);
         gl_Position=vec4(plane,1.,1.);
-        world=spin(heading)*vec3(plane.x*aspect,plane.y*pitch.y-lens*pitch.x,lens*pitch.y+plane.y*pitch.x);
+        world=spin(heading)*vec3((plane.x-framing)*aspect,plane.y*pitch.y-lens*pitch.x,lens*pitch.y+plane.y*pitch.x);
         return;
       }
       mat3 rot=spin(turn)*mat3(1.,0.,0.,0.,incline.x,-incline.y,0.,incline.y,incline.x);
@@ -60,6 +60,7 @@
       float perspective=1.+depth*.30/span;
       gl_Position=vec4(2.*v.x/aspect/span,2.*(v.z*pitch.x+v.y*pitch.y)/span,depth/(span*3.),perspective);
       if(lens>0.) gl_Position=vec4(v.x*lens/aspect,(v.z*pitch.x+v.y*pitch.y)*lens,depth*1.0016-.20,depth);
+      gl_Position.x+=framing*gl_Position.w;
       n=rot*normal; base=tint; material=kind;shadeCoord=sh*.5+.5;
     }`;
   const fragment=`#version 300 es
@@ -180,7 +181,7 @@
         gl.attachShader(pr,compile(gl.VERTEX_SHADER,vertex));gl.attachShader(pr,compile(gl.FRAGMENT_SHADER,src));gl.linkProgram(pr);
         if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(pr));
         const loc={};
-        'center origin turn heading pitch sun span aspect shadowSize time lightPass theme garage sky lens incline'.split(' ').forEach(k=>loc[k]=gl.getUniformLocation(pr,k));
+        'center origin turn heading pitch sun span aspect shadowSize time lightPass theme garage sky lens incline framing'.split(' ').forEach(k=>loc[k]=gl.getUniformLocation(pr,k));
         return {pr,loc};
       });
       const tex=this.shadow=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
@@ -221,6 +222,7 @@
         gl.uniform1f(loc.shadowSize,cam.span*Math.max(1.12,ratio*.8));gl.uniform1f(loc.time,cam.time);
         gl.uniform1i(loc.lightPass,light);gl.uniform1i(loc.theme,cam.theme);gl.uniform1i(loc.garage,cam.garage?1:0);
         gl.uniform1f(loc.lens,cam.lens||0);
+        gl.uniform1f(loc.framing,cam.framing||0);
         if(!light&&cam.lens) {
           gl.bindVertexArray(null); gl.uniform1i(loc.sky,1);
           gl.drawArrays(gl.TRIANGLES,0,3);

@@ -32,8 +32,8 @@
   const mod=(a,n)=>(a%n+n)%n;
   let saved={},storedBest=0;
   try{
-    saved=JSON.parse(localStorage.getItem('slowlane-settings'))||{};
-    storedBest=Number(localStorage.getItem('slowlane-best-score'))||0;
+    saved=JSON.parse(localStorage.getItem('slowlane-settings')||localStorage.getItem('sundrift-settings'))||{};
+    storedBest=Math.max(Number(localStorage.getItem('slowlane-best-score'))||0,Number(localStorage.getItem('sundrift-best-score'))||0);
   }catch{}
   let theme=places[saved.scene]?Number(saved.scene):0,vehicle=names[saved.vehicle]?Number(saved.vehicle):0;
   let track=sound.tracks[saved.track]?Number(saved.track):0,muted=!!saved.muted,playing=false;
@@ -43,6 +43,7 @@
   const records=places.map((_,i)=>Number(saved.records?.[i])||0);
   let bestScore=Math.max(0,storedBest,Number(saved.bestScore)||0,...records);
   const best=()=>Math.max(bestScore,...records);
+  let demo=null,demoFailed=false;
   let ride=null,renderer,garage=null,screen='',lastDriver=-1,prev=performance.now();
   function bestUI(){
     const el=$('homeBest');
@@ -53,8 +54,8 @@
   }
   function save(){
     try{
-      const prevSettings=JSON.parse(localStorage.getItem('slowlane-settings'))||{};
-      const prevBest=Math.max(Number(localStorage.getItem('slowlane-best-score'))||0,Number(prevSettings.bestScore)||0);
+      const prevSettings=JSON.parse(localStorage.getItem('slowlane-settings')||localStorage.getItem('sundrift-settings'))||{};
+      const prevBest=Math.max(Number(localStorage.getItem('slowlane-best-score'))||0,Number(localStorage.getItem('sundrift-best-score'))||0,Number(prevSettings.bestScore)||0);
       records.forEach((n,i)=>records[i]=Math.max(n,Number(prevSettings.records?.[i])||0));
       bestScore=Math.max(bestScore,prevBest,...records);
       localStorage.setItem('slowlane-best-score',String(bestScore));
@@ -88,7 +89,7 @@
   $('mute').onclick=()=>{muted=!muted;if(!muted&&!playing)play();audioUI();};
   audioUI();
   function scenery(index) {
-    theme=mod(index,places.length);save();
+    stopDemo();theme=mod(index,places.length);save();
     [...$('covers').children].forEach((img,i)=>img.classList.toggle('active',i===theme));
     $('place').textContent=places[theme][0];$('country').textContent=places[theme][1];
     bestUI();
@@ -148,6 +149,7 @@
   }
   $('pause').onclick=pause;
   $('exit').onclick=()=>{
+    stopDemo();
     sound.stop();playing=false;audioUI();$('home').hidden=$('tools').hidden=true;$('end').hidden=false;
     if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
   };
@@ -174,6 +176,7 @@
   function cycle(step){const base=garage.i<7?0:7;browse(base+mod(garage.i-base+step,base?3:7));}
   $('vehicles').onclick=()=>{
     if(!ready())return;
+    stopDemo();
     open('garage','Change Vehicle','<div class="tabs"><button id="autos">Cars · 7</button><button id="bikes">Bikes · 3</button></div><div id="stage"><button class="circle" id="previous" aria-label="Previous vehicle">'+icon('left')+'</button><button class="circle" id="next" aria-label="Next vehicle">'+icon('right')+'</button></div><div class="selectHead"><small id="type"></small><strong id="modelName"></strong></div><div id="dots"></div><button id="use" class="mainBtn">Select</button>','The garage');
     $('stage').prepend(canvas);canvas.hidden=false;
     garage={};browse(vehicle);
@@ -237,7 +240,7 @@
   cameraName();
   $('new').onclick=()=>{
     if(!ready())return;
-    play();keys.clear();
+    stopDemo();play();keys.clear();
     World.setSeed(Math.floor(Math.random()*2147483647));
     const person=driver();
     ride={person,vehicle,previousBest:best(),run:runMode?new Challenge.Run(theme,renderer):null,time:0,z:0,lane:1.9,speed:0,distance:0,steer:0,yaw:Math.atan(World.slope(0,theme)),scene:new World.Landscape(renderer,theme),vehicleKey:'',braking:false};
@@ -388,6 +391,53 @@
     $('distance').textContent=(r.distance/1000).toFixed(2)+' km';
     if(r.run?.ended)results();
   }
+  // The title loop owns only its road buffers and vehicle. It never advances
+  // ride physics, records, sound or the player's chosen starting landscape.
+  function stopDemo(){
+    if(!demo)return;
+    demo.scene.destroy();renderer.free(demo.car);demo=null;
+    canvas.style.opacity='';canvas.hidden=true;
+    document.body.classList.remove('preview');
+  }
+  function preview(now){
+    if(document.hidden||demoFailed||$('home').hidden)return;
+    if(!demo){
+      if(!ready()){demoFailed=true;return;}
+      World.setSeed(421);
+      demo={scene:new World.Landscape(renderer,theme),car:model(vehicle,false,0,{
+        shirt:'#e7a041',skin:'#bc7855',hair:'#291c27',pants:'#283542'
+      }),last:now,time:0,theme};
+      canvas.hidden=false;
+      document.body.classList.add('preview');
+    }
+    const d=demo;
+    if(d.time&&now-d.last<32)return;
+    const elapsed=Math.min(.09,(now-d.last)/1000);
+    d.last=now;
+    if(!screen)d.time+=elapsed;
+    const duration=14, shot=Math.floor(d.time/duration)%3;
+    const t=d.time%duration, landscape=(theme+shot)%3;
+    if(d.theme!==landscape){
+      d.scene.destroy();d.scene=new World.Landscape(renderer,landscape);d.theme=landscape;
+    }
+    const z=[106,130,96][landscape]+t*10.2;
+    const x=World.atLane(z,1.84,landscape);
+    const grade=World.grade(z,landscape),angle=Math.atan(World.slope(z,landscape));
+    const objects=d.scene.around(z,32,110);
+    objects.push({model:d.car,pos:[x,World.elevation(z,landscape)+.065,z],
+      angle,incline:Math.atan(grade)});
+    const rise=(1-Math.cos(t*Math.PI*2/duration))*.5;
+    const yaw=angle+.24*Math.cos(t*.26)-.075;
+    const bike=vehicle>=7;
+    const back=(bike?4.1:6.5)+rise*2.6;
+    const cameraZ=z-Math.cos(yaw)*back;
+    const ratio=innerWidth/innerHeight;
+    const cam={center:[x-Math.sin(yaw)*back,World.elevation(cameraZ)+(bike?1.8:2.42)+rise*3.7,cameraZ],
+      yaw,pitch:.11+rise*.295-Math.atan(grade)*.85,lens:1.89*Math.min(1,Math.max(.66,ratio)),
+      span:26,theme:landscape,time:t,framing:ratio<.9?.36:.35};
+    renderer.render(objects,cam);
+    canvas.style.opacity=String(Math.min(smooth((duration-t)/.72),d.time<duration?1:smooth(t/.72)));
+  }
   function frame(now) {
     const dt=clamp((now-prev)/1000,0,.085);prev=now;
     if(garage) {
@@ -396,6 +446,7 @@
       const aspect=canvas.clientWidth/canvas.clientHeight;
       renderer.render([{model:g.model}],{center:[0,bike?.65:.74,0],yaw:g.angle,pitch:.39,span:Math.max(bike?2.33:3.95,(bike?3.83:7.85)/aspect),time:now*.001,theme:0,garage:true});
     }else if(ride&&!screen)update(dt);
+    else if(!ride)preview(now);
     requestAnimationFrame(frame);
   }
   window.addEventListener('keydown',e=>{
